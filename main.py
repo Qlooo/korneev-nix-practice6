@@ -22,4 +22,4 @@ def index():
 
     return f"Hello from Python! PostgreSQL database version: {db_version}"
 
-serve(app, host='0.0.0.0', port=5000, url_scheme='https')
+serve(app, host='127.0.0.1', port=5000, url_scheme='http')
