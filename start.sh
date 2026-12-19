@@ -31,15 +31,15 @@ if [ ! -f "$PGDATA/PG_VERSION" ]; then #Проверка наличия ране
         postgresql.conf.tpl > "$PGDATA/postgresql.conf"
 fi
 
-# Start PostgreSQL
-if ! pg_ctl -D "$PGDATA" status >/dev/null 2>&1; then #Проверка состояния PostgreSQL и запуск сервера при необходимости.
-    pg_ctl -D "$PGDATA" -l "$ROOT/logs/postgresql.log" -w start
+# Проверка состояния сервера PostgreSQL.
+if ! pg_ctl -D "$PGDATA" status >/dev/null 2>&1; then
+    pg_ctl -D "$PGDATA" -l "$ROOT/logs/postgresql.log" -w start # Запуск PostgreSQL и ожидание его готовности.
 fi
 
-# Create database
+# Проверка наличия базы данных appdb.
 if ! psql -h 127.0.0.1 -d postgres -tAc \
     "SELECT 1 FROM pg_database WHERE datname='appdb'" | grep -qx 1; then
-    createdb -h 127.0.0.1 appdb
+    createdb -h 127.0.0.1 appdb # Создание базы данных при её отсутствии.
 fi
 
 # Check and start NGINX
