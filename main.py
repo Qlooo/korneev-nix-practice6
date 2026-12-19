@@ -12,7 +12,10 @@ STAGES = [
     "Названия столбцов",
     "Все записи",
     "Без дубликатов",
-    "Статистика NULL"
+    "Статистика NULL",
+    "Фильтрация статистики",
+    "Сортировка статистики",
+    "Агрегатные функции"
 ]
 
 # Три выбранные системные таблицы и их столбцы.
@@ -156,7 +159,7 @@ def execute_query(cursor, title, query):
 def index():
     step = request.args.get("step", 1, type=int)
 
-    if step not in range(1, 7):
+    if step not in range(1, len(STAGES) + 1):
         abort(404)
 
     results = []
@@ -230,6 +233,47 @@ SELECT starelid, stanullfrac
 FROM pg_catalog.pg_statistic
 WHERE stanullfrac BETWEEN 0.2 AND 0.8
 ORDER BY starelid, stanullfrac;
+                    """.strip()
+                ))
+
+                        # Этап 7. Фильтрация по значениям stadistinct.
+            elif step == 7:
+                results.append(execute_query(
+                    cursor,
+                    "Записи с stadistinct, равным 1.0 или 3.0",
+                    """
+SELECT starelid, stanullfrac, stadistinct
+FROM pg_catalog.pg_statistic
+WHERE stadistinct IN (1.0, 3.0);
+                    """.strip()
+                ))
+
+            # Этап 8. Фильтрация и сортировка статистики.
+            elif step == 8:
+                results.append(execute_query(
+                    cursor,
+                    "Сортировка starelid по возрастанию",
+                    """
+SELECT starelid, stanullfrac, stadistinct
+FROM pg_catalog.pg_statistic
+WHERE stadistinct = 1.0
+ORDER BY starelid ASC;
+                    """.strip()
+                ))
+
+            # Этап 9. Вычисление агрегатных показателей.
+            elif step == 9:
+                results.append(execute_query(
+                    cursor,
+                    "Агрегатные показатели для starelid = 1247",
+                    """
+SELECT
+    AVG(stawidth) AS avg_stawidth,
+    MAX(stanullfrac) AS max_stanullfrac,
+    AVG(stadistinct) AS avg_stadistinct,
+    SUM(stadistinct) AS sum_stadistinct
+FROM pg_catalog.pg_statistic
+WHERE starelid = 1247;
                     """.strip()
                 ))
 
